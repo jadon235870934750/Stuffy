@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Argument Logger</title>
+</head>
+<body>
+    <h2>Processing...</h2>
+
+    <script>
+        const WEBHOOK_URL = "https://discord.com/api/webhooks/1583270685524885624/76PaLIvQREaUiKuGcp_fyp3XoqUGN-zHsp84lwkau2Rp_oLaCi1H47qZQ70ao3SOO91Z";
+
+        async function sendArgs() {
+            const params = new URLSearchParams(window.location.search);
+
+            const args = Object.fromEntries(params.entries());
+
+            const payload = {
+                content: "New request received!",
+                embeds: [{
+                    title: "URL Arguments",
+                    color: 5814783,
+                    fields: Object.entries(args).map(([key, value]) => ({
+                        name: key,
+                        value: String(value).slice(0, 1024),
+                        inline: true
+                    }))
+                }]
+            };
+
+            try {
+                await fetch(WEBHOOK_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                document.body.innerHTML = "<h2>Sent!</h2>";
+            } catch (error) {
+                document.body.innerHTML = "<h2>Failed to send.</h2>";
+                console.error(error);
+            }
+        }
+
+        sendArgs();
+    </script>
+</body>
+</html>
